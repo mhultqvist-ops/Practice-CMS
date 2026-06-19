@@ -9,25 +9,25 @@
   To add a new case study: add a markdown file. That's it.
   Astro picks it up here automatically.
 */
-import { getCollection } from 'astro:content';
+import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 
 export async function getStaticPaths() {
   const caseStudies = await getCollection('case-studies');
   return caseStudies.map(study => ({
-    params: { slug: study.slug },
+    params: { slug: study.id },
     props: { study },
   }));
 }
 
 const { study } = Astro.props;
-const { Content } = await study.render();
+const { Content } = await render(study);
 
 /* Get all studies to build prev/next navigation */
 const allStudies = (await getCollection('case-studies')).sort(
   (a, b) => a.data.order - b.data.order
 );
-const currentIndex = allStudies.findIndex(s => s.slug === study.slug);
+const currentIndex = allStudies.findIndex(s => s.id === study.id);
 const prevStudy = allStudies[currentIndex - 1];
 const nextStudy = allStudies[currentIndex + 1];
 ---
@@ -64,14 +64,14 @@ const nextStudy = allStudies[currentIndex + 1];
   <!-- Prev / Next navigation -->
   <nav class="case-nav">
     {prevStudy ? (
-      <a href={`/work/${prevStudy.slug}`} class="case-nav-link prev">
+      <a href={`/work/${prevStudy.id}`} class="case-nav-link prev">
         <span class="nav-direction">← Previous</span>
         <span class="nav-title">{prevStudy.data.title}</span>
       </a>
     ) : <div />}
 
     {nextStudy ? (
-      <a href={`/work/${nextStudy.slug}`} class="case-nav-link next">
+      <a href={`/work/${nextStudy.id}`} class="case-nav-link next">
         <span class="nav-direction">Next →</span>
         <span class="nav-title">{nextStudy.data.title}</span>
       </a>

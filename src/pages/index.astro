@@ -39,7 +39,7 @@ const caseStudies = (await getCollection('case-studies')).sort(
           title={study.data.title}
           tagline={study.data.tagline}
           tags={study.data.tags}
-          slug={study.slug}
+          slug={study.id}
           coverColor={study.data.coverColor}
           index={i}
         />
