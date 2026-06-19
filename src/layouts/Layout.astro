@@ -1,0 +1,82 @@
+---
+import '../styles/global.css';
+import Nav from '../components/Nav.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const { title, description = 'Portfolio — case studies in design and brand' } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <!--
+      Google Fonts — Inter (body) + Playfair Display (headings).
+      These are defined in global.css as CSS variables.
+      To change fonts: swap the URL here and update --font-sans / --font-serif in global.css.
+    -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <!--
+      Page transition overlay.
+      This sits over everything at z-index 9999.
+      On load: GSAP slides it UP to reveal the page.
+      On link click: GSAP slides it DOWN to cover the page before navigating.
+    -->
+    <div id="page-transition"></div>
+
+    <Nav />
+
+    <main>
+      <slot />
+    </main>
+
+    <!--
+      GSAP is imported here so it's available on every page.
+      The script runs after every navigation — Astro's is:inline
+      attribute ensures it re-runs on each page load.
+    -->
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script is:inline src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+
+    <script is:inline>
+      // Page entrance: slide the overlay up to reveal content
+      gsap.to('#page-transition', {
+        y: '-100%',
+        duration: 0.8,
+        ease: 'power3.inOut',
+        delay: 0.1,
+      });
+
+      // Intercept all internal link clicks for smooth exit transition
+      document.querySelectorAll('a[href^="/"]').forEach(link => {
+        link.addEventListener('click', e => {
+          const href = link.getAttribute('href');
+          if (!href || link.target === '_blank') return;
+          e.preventDefault();
+          gsap.to('#page-transition', {
+            y: '0%',
+            duration: 0.6,
+            ease: 'power3.inOut',
+            onComplete: () => { window.location.href = href; },
+          });
+        });
+      });
+    </script>
+  </body>
+</html>

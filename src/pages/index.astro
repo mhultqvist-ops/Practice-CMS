@@ -1,0 +1,159 @@
+---
+/*
+  getCollection pulls all files from src/content/case-studies/.
+  Sort by the `order` field in each file's frontmatter.
+  To add a new case study: create a new .md file — it appears here automatically.
+  To remove one: delete the .md file.
+*/
+import { getCollection } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import CaseStudyCard from '../components/CaseStudyCard.astro';
+
+const caseStudies = (await getCollection('case-studies')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+---
+
+<Layout title="Portfolio — Work">
+  <section class="hero">
+    <div class="hero-inner">
+      <p class="hero-label">Designer & Creative</p>
+      <h1 class="hero-heading">
+        Crafting thoughtful
+        <em>digital experiences</em>
+      </h1>
+      <p class="hero-sub">
+        Selected work across brand, product, and motion design.
+      </p>
+    </div>
+  </section>
+
+  <section class="work">
+    <div class="work-grid">
+      <!--
+        This loop renders one CaseStudyCard per markdown file.
+        Adding/removing case studies requires no changes here.
+      -->
+      {caseStudies.map((study, i) => (
+        <CaseStudyCard
+          title={study.data.title}
+          tagline={study.data.tagline}
+          tags={study.data.tags}
+          slug={study.slug}
+          coverColor={study.data.coverColor}
+          index={i}
+        />
+      ))}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    min-height: 55vh;
+    display: flex;
+    align-items: flex-end;
+    padding: 8rem 2.5rem 4rem;
+  }
+
+  .hero-inner {
+    max-width: 720px;
+  }
+
+  .hero-label {
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin: 0 0 1.5rem;
+  }
+
+  .hero-heading {
+    font-family: var(--font-serif);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    margin: 0 0 1.5rem;
+  }
+
+  /*
+    clamp() = responsive font sizing without media queries.
+    clamp(min, preferred, max) — grows with viewport but stays within bounds.
+  */
+  .hero-heading em {
+    font-style: italic;
+    color: var(--color-muted);
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--color-muted);
+    max-width: 480px;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .work {
+    padding: 2rem 2.5rem 6rem;
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3rem 2.5rem;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  @media (max-width: 768px) {
+    .hero {
+      padding: 7rem 1.25rem 3rem;
+    }
+
+    .work {
+      padding: 2rem 1.25rem 4rem;
+    }
+
+    .work-grid {
+      grid-template-columns: 1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  /*
+    Staggered entrance animation for the case study cards.
+    Each card fades up slightly after the previous one.
+  */
+  const cards = document.querySelectorAll('.card');
+
+  gsap.fromTo(
+    cards,
+    { opacity: 0, y: 40 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.8,
+      stagger: 0.12,
+      ease: 'power3.out',
+      delay: 0.5,
+    }
+  );
+
+  gsap.fromTo(
+    '.hero-inner > *',
+    { opacity: 0, y: 20 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      stagger: 0.1,
+      ease: 'power3.out',
+      delay: 0.3,
+    }
+  );
+</script>

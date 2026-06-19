@@ -1,0 +1,274 @@
+---
+/*
+  [slug].astro — Dynamic route. The [slug] in the filename is a placeholder.
+
+  getStaticPaths() tells Astro: "build one HTML page per case study".
+  So /work/01-brand-identity, /work/02-web-redesign, etc. all get
+  generated automatically from this single file.
+
+  To add a new case study: add a markdown file. That's it.
+  Astro picks it up here automatically.
+*/
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+
+export async function getStaticPaths() {
+  const caseStudies = await getCollection('case-studies');
+  return caseStudies.map(study => ({
+    params: { slug: study.slug },
+    props: { study },
+  }));
+}
+
+const { study } = Astro.props;
+const { Content } = await study.render();
+
+/* Get all studies to build prev/next navigation */
+const allStudies = (await getCollection('case-studies')).sort(
+  (a, b) => a.data.order - b.data.order
+);
+const currentIndex = allStudies.findIndex(s => s.slug === study.slug);
+const prevStudy = allStudies[currentIndex - 1];
+const nextStudy = allStudies[currentIndex + 1];
+---
+
+<Layout title={`${study.data.title} — Portfolio`} description={study.data.tagline}>
+  <!-- Hero -->
+  <section class="case-hero" style={`--cover: ${study.data.coverColor}`}>
+    <div class="case-hero-inner">
+      <div class="case-meta">
+        <span class="meta-item">{study.data.year}</span>
+        <span class="meta-divider">·</span>
+        <span class="meta-item">{study.data.client}</span>
+        <span class="meta-divider">·</span>
+        <span class="meta-item">{study.data.role}</span>
+      </div>
+
+      <h1 class="case-title">{study.data.title}</h1>
+      <p class="case-tagline">{study.data.tagline}</p>
+
+      <div class="case-tags">
+        {study.data.tags.map(tag => <span class="tag">{tag}</span>)}
+      </div>
+    </div>
+
+    <!-- Cover image placeholder — replace with a real <img> when you have assets -->
+    <div class="case-cover"></div>
+  </section>
+
+  <!-- Body content rendered from markdown -->
+  <article class="case-body">
+    <Content />
+  </article>
+
+  <!-- Prev / Next navigation -->
+  <nav class="case-nav">
+    {prevStudy ? (
+      <a href={`/work/${prevStudy.slug}`} class="case-nav-link prev">
+        <span class="nav-direction">← Previous</span>
+        <span class="nav-title">{prevStudy.data.title}</span>
+      </a>
+    ) : <div />}
+
+    {nextStudy ? (
+      <a href={`/work/${nextStudy.slug}`} class="case-nav-link next">
+        <span class="nav-direction">Next →</span>
+        <span class="nav-title">{nextStudy.data.title}</span>
+      </a>
+    ) : <div />}
+  </nav>
+</Layout>
+
+<style>
+  /* ── Hero ─────────────────────────────────────────────────────── */
+  .case-hero {
+    padding: 8rem 2.5rem 0;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .case-meta {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    margin-bottom: 1.5rem;
+  }
+
+  .meta-divider {
+    opacity: 0.4;
+  }
+
+  .case-title {
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+    margin: 0 0 1rem;
+  }
+
+  .case-tagline {
+    font-size: 1.2rem;
+    color: var(--color-muted);
+    max-width: 580px;
+    line-height: 1.6;
+    margin: 0 0 1.5rem;
+  }
+
+  .case-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .tag {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+    padding: 0.2rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 100px;
+  }
+
+  .case-cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background-color: var(--cover);
+    border-radius: 12px 12px 0 0;
+    /* Subtle inner glow at bottom to blend into page background */
+    box-shadow: inset 0 -60px 80px rgba(250, 250, 248, 0.6);
+  }
+
+  /* ── Body content ─────────────────────────────────────────────── */
+  .case-body {
+    max-width: 680px;
+    margin: 4rem auto 6rem;
+    padding: 0 2.5rem;
+    line-height: 1.8;
+    font-size: 1.05rem;
+  }
+
+  /*
+    These target the HTML that Astro generates from your markdown.
+    h2 = ## in markdown, p = paragraph, etc.
+  */
+  .case-body :global(h2) {
+    font-family: var(--font-serif);
+    font-size: 1.6rem;
+    font-weight: 400;
+    letter-spacing: -0.02em;
+    margin: 3rem 0 1rem;
+  }
+
+  .case-body :global(p) {
+    margin: 0 0 1.5rem;
+    color: var(--color-text);
+  }
+
+  .case-body :global(ul) {
+    margin: 0 0 1.5rem;
+    padding-left: 1.5rem;
+  }
+
+  .case-body :global(li) {
+    margin-bottom: 0.5rem;
+    color: var(--color-muted);
+  }
+
+  /* ── Prev/Next nav ────────────────────────────────────────────── */
+  .case-nav {
+    display: flex;
+    justify-content: space-between;
+    padding: 2rem 2.5rem 5rem;
+    max-width: 900px;
+    margin: 0 auto;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .case-nav-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .case-nav-link.next {
+    text-align: right;
+  }
+
+  .nav-direction {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+
+  .nav-title {
+    font-family: var(--font-serif);
+    font-size: 1.1rem;
+    transition: opacity 0.2s ease;
+  }
+
+  .case-nav-link:hover .nav-title {
+    opacity: 0.5;
+  }
+
+  @media (max-width: 768px) {
+    .case-hero {
+      padding: 7rem 1.25rem 0;
+    }
+
+    .case-body {
+      padding: 0 1.25rem;
+    }
+
+    .case-nav {
+      padding: 2rem 1.25rem 4rem;
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  /* Entrance animation for the case study header */
+  gsap.fromTo(
+    '.case-hero-inner > *',
+    { opacity: 0, y: 24 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.7,
+      stagger: 0.08,
+      ease: 'power3.out',
+      delay: 0.4,
+    }
+  );
+
+  gsap.fromTo(
+    '.case-cover',
+    { opacity: 0, y: 30 },
+    { opacity: 1, y: 0, duration: 1, ease: 'power3.out', delay: 0.7 }
+  );
+
+  /* Fade in body paragraphs as they scroll into view */
+  gsap.fromTo(
+    '.case-body > *',
+    { opacity: 0, y: 20 },
+    {
+      opacity: 1,
+      y: 0,
+      duration: 0.6,
+      stagger: 0.06,
+      ease: 'power2.out',
+      delay: 0.9,
+    }
+  );
+</script>
