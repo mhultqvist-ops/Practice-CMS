@@ -6,7 +6,7 @@
    ─────────────────────────────────────────────────────────────────────────── */
 :root {
   --font-sans: 'Inter', system-ui, sans-serif;
-  --font-serif: 'Playfair Display', Georgia, serif;
+  --font-serif: 'Inria Serif', Georgia, serif;
 
   --color-bg: #fafaf8;
   --color-surface: #ffffff;
@@ -38,9 +38,18 @@ body {
 #page-transition {
   position: fixed;
   inset: 0;
-  background: var(--color-text);
+  /*
+    Pastel lavender — change this hex to any of the card colors or your own.
+    Options from the card palette: #d4f1c0 (sage), #c4d9f8 (blue),
+    #f5d0fe (lavender), #fde68a (yellow)
+  */
+  background: #e9d5ff;
   z-index: 9999;
-  transform: translateY(100%);
+  /*
+    Starts at 0% (fully covering the page) so there's no flash on load.
+    GSAP immediately slides it up to -100% to reveal the page.
+  */
+  transform: translateY(0%);
   pointer-events: none;
 }
 

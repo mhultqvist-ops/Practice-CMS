@@ -1,10 +1,4 @@
 ---
-/*
-  getCollection pulls all files from src/content/case-studies/.
-  Sort by the `order` field in each file's frontmatter.
-  To add a new case study: create a new .md file — it appears here automatically.
-  To remove one: delete the .md file.
-*/
 import { getCollection } from 'astro:content';
 import Layout from '../layouts/Layout.astro';
 import CaseStudyCard from '../components/CaseStudyCard.astro';
@@ -29,11 +23,12 @@ const caseStudies = (await getCollection('case-studies')).sort(
   </section>
 
   <section class="work">
+    <!--
+      flex-wrap grid: each card is exactly half-width minus half the gap.
+      A lone card in a row stays at that width — it does NOT stretch to fill.
+      To add more case studies: just add a .md file in src/content/case-studies/.
+    -->
     <div class="work-grid">
-      <!--
-        This loop renders one CaseStudyCard per markdown file.
-        Adding/removing case studies requires no changes here.
-      -->
       {caseStudies.map((study, i) => (
         <CaseStudyCard
           title={study.data.title}
@@ -53,7 +48,7 @@ const caseStudies = (await getCollection('case-studies')).sort(
     min-height: 55vh;
     display: flex;
     align-items: flex-end;
-    padding: 8rem 2.5rem 4rem;
+    padding: 8rem 32px 4rem;
   }
 
   .hero-inner {
@@ -69,7 +64,7 @@ const caseStudies = (await getCollection('case-studies')).sort(
   }
 
   .hero-heading {
-    font-family: var(--font-serif);
+    font-family: 'Inria Serif', Georgia, serif;
     font-size: clamp(2.5rem, 6vw, 4.5rem);
     font-weight: 400;
     line-height: 1.1;
@@ -77,10 +72,6 @@ const caseStudies = (await getCollection('case-studies')).sort(
     margin: 0 0 1.5rem;
   }
 
-  /*
-    clamp() = responsive font sizing without media queries.
-    clamp(min, preferred, max) — grows with viewport but stays within bounds.
-  */
   .hero-heading em {
     font-style: italic;
     color: var(--color-muted);
@@ -95,29 +86,40 @@ const caseStudies = (await getCollection('case-studies')).sort(
   }
 
   .work {
-    padding: 2rem 2.5rem 6rem;
+    padding: 2rem 32px 6rem;
   }
 
+  /*
+    flex-wrap layout — this is the key to the "lone card doesn't stretch" rule.
+
+    display: grid with repeat(2, 1fr) would force a single card to fill both columns.
+    display: flex + flex-wrap lets each card sit at its natural width (calc 50% - 16px),
+    so a row with one card just sits on the left at half-width.
+
+    The gap is 32px. Each card takes: 50% of the container minus half the gap (16px).
+  */
   .work-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 3rem 2.5rem;
-    max-width: 1200px;
-    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+  }
+
+  .work-grid > :global(.card) {
+    width: calc(50% - 16px);
   }
 
   @media (max-width: 768px) {
     .hero {
-      padding: 7rem 1.25rem 3rem;
+      padding: 7rem 32px 3rem;
     }
 
     .work {
-      padding: 2rem 1.25rem 4rem;
+      padding: 2rem 32px 4rem;
     }
 
-    .work-grid {
-      grid-template-columns: 1fr;
-      gap: 2.5rem;
+    /* Single column on mobile — cards go full width */
+    .work-grid > :global(.card) {
+      width: 100%;
     }
   }
 </style>
@@ -125,10 +127,6 @@ const caseStudies = (await getCollection('case-studies')).sort(
 <script>
   import { gsap } from 'gsap';
 
-  /*
-    Staggered entrance animation for the case study cards.
-    Each card fades up slightly after the previous one.
-  */
   const cards = document.querySelectorAll('.card');
 
   gsap.fromTo(

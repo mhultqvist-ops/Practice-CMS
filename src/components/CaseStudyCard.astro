@@ -11,44 +11,113 @@ interface Props {
 const { title, tagline, tags, slug, coverColor, index } = Astro.props;
 ---
 
-<!--
-  data-index is read by GSAP to stagger the entrance animation.
-  Each card animates in slightly after the previous one.
--->
 <a href={`/work/${slug}`} class="card" data-index={index} style={`--card-color: ${coverColor}`}>
-  <div class="card-image">
-    <!--
-      The colored rectangle is a placeholder for a real image or mockup.
-      To add a real image later: replace this div with an <img> tag.
-      The --card-color variable pulls from the markdown frontmatter.
-    -->
-    <div class="card-placeholder"></div>
-    <div class="card-hover-cta">View project →</div>
-  </div>
 
-  <div class="card-body">
+  <!-- Top row: title + tagline left, tags right, aligned to bottom -->
+  <div class="card-top">
+    <div class="card-text">
+      <h2 class="card-title">{title}</h2>
+      <p class="card-tagline">{tagline}</p>
+    </div>
     <div class="card-tags">
       {tags.map(tag => <span class="tag">{tag}</span>)}
     </div>
-    <h2 class="card-title">{title}</h2>
-    <p class="card-tagline">{tagline}</p>
   </div>
+
+  <!--
+    Content space — placeholder colored div for now.
+    To use a real image: replace the inner div with <img src="..." alt="..." />
+    To use a video: replace with <video src="..." autoplay muted loop playsinline />
+    Both will fill the space and clip to the rounded corners automatically.
+  -->
+  <div class="card-media">
+    <div class="card-placeholder"></div>
+  </div>
+
 </a>
 
 <style>
   .card {
-    display: block;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 16px;
+    background: #ffffff;
+    border-radius: 16px;
     text-decoration: none;
     color: inherit;
     cursor: pointer;
+    /* Subtle lift on hover */
+    transition: box-shadow 0.3s var(--ease-out-expo);
   }
 
-  .card-image {
-    position: relative;
-    border-radius: 12px;
+  .card:hover {
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+  }
+
+  /* Top row: text left, tags right, both aligned to their bottom edges */
+  .card-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 16px;
+  }
+
+  .card-text {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+    min-width: 0;
+  }
+
+  .card-title {
+    font-family: 'Inria Serif', Georgia, serif;
+    font-size: clamp(1.8rem, 3vw, 3rem);
+    font-weight: 400;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin: 0;
+    color: #292a2e;
+    transition: opacity 0.2s ease;
+  }
+
+  .card:hover .card-title {
+    opacity: 0.6;
+  }
+
+  .card-tagline {
+    font-size: 1rem;
+    color: #505258;
+    margin: 0;
+    line-height: 1.4;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
+  .tag {
+    font-size: 0.875rem;
+    color: #6b6e76;
+    padding: 8px 12px;
+    border: 1px solid rgba(11, 18, 14, 0.14);
+    border-radius: 100px;
+    white-space: nowrap;
+  }
+
+  /* Content space — houses image, video, or placeholder */
+  .card-media {
+    width: 100%;
+    height: 600px;
+    border-radius: 8px;
     overflow: hidden;
-    aspect-ratio: 4 / 3;
-    margin-bottom: 1.25rem;
+    flex-shrink: 0;
   }
 
   .card-placeholder {
@@ -58,63 +127,36 @@ const { title, tagline, tags, slug, coverColor, index } = Astro.props;
     transition: transform 0.6s var(--ease-out-expo);
   }
 
-  .card-hover-cta {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 0.9rem;
-    font-weight: 500;
-    letter-spacing: 0.02em;
-    color: var(--color-text);
-    opacity: 0;
-    transition: opacity 0.3s ease;
+  /* Scale content on hover — works for placeholder, img, and video alike */
+  .card:hover .card-placeholder,
+  .card:hover .card-media img,
+  .card:hover .card-media video {
+    transform: scale(1.02);
   }
 
-  /* Hover interactions */
-  .card:hover .card-placeholder {
-    transform: scale(1.04);
+  /* Real image/video inside card-media */
+  .card-media img,
+  .card-media video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s var(--ease-out-expo);
   }
 
-  .card:hover .card-hover-cta {
-    opacity: 1;
-  }
+  @media (max-width: 768px) {
+    .card-media {
+      /* Shorter on mobile so it doesn't dominate the screen */
+      height: 280px;
+    }
 
-  .card-tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    margin-bottom: 0.75rem;
-  }
+    .card-top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
 
-  .tag {
-    font-size: 0.75rem;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--color-muted);
-    padding: 0.2rem 0.6rem;
-    border: 1px solid var(--color-border);
-    border-radius: 100px;
-  }
-
-  .card-title {
-    font-family: var(--font-serif);
-    font-size: 1.4rem;
-    font-weight: 400;
-    margin: 0 0 0.4rem;
-    letter-spacing: -0.02em;
-    transition: opacity 0.2s ease;
-  }
-
-  .card-tagline {
-    font-size: 0.9rem;
-    color: var(--color-muted);
-    margin: 0;
-    line-height: 1.5;
-  }
-
-  .card:hover .card-title {
-    opacity: 0.7;
+    .card-tags {
+      justify-content: flex-start;
+    }
   }
 </style>
